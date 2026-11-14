@@ -13,7 +13,7 @@ description: Use when implementing or reviewing the SoloCut Go product backend i
 2. `client/solocut/docs/architecture/backend-boundary.md`
 3. `client/solocut/docs/protocols/api-contract.md`
 4. `client/solocut/docs/protocols/error-and-recovery.md`
-5. `client/solocut/openspec/changes/solocut-product-platform-foundation-v1/design.md`
+5. `client/solocut/docs/protocols/cli-and-mcp-v2-contract.md` 与 `client/solocut/docs/architecture/next-phase-roadmap.md`
 
 ## 分层
 
@@ -33,17 +33,29 @@ description: Use when implementing or reviewing the SoloCut Go product backend i
 
 身份来自服务端 context；请求体不能自报 user、workspace 或 role。错误不能泄漏 token、Authorization、raw provider payload、prompt 或堆栈。
 
-## 当前 readiness
+## 已有合同与历史证据
 
-已完成并可由本地证据核验：
+以下是既有合同和历史证据入口，开始实现前检查当前代码/迁移，不把旧运行目录当最新验收：
 
 - strict/dev auth 隔离；dev headers 仅在 `SOLOCUT_AUTH_MODE=dev` 下读取，workspace membership 仍由 service/store 校验；
-- GORM/PostgreSQL migration apply/replay，`001_init`、`002_operation_identity`、`003_operation_version` ledger 与 schema upgrade 检查；
+- GORM/PostgreSQL migration apply/replay，`001–015`（含 `009_task_runtime`、`011_local_sequence_media`、`012_agent_egress_admission`、`013_drama_bundle_and_finishing`、`014_m7_production_persistence`、`015_session_policy_grants`）与 schema upgrade 检查；`LocalProductionService` 持有本地清单、提案失效、渲染核对、工程收集重链对账与会话级 `SessionPolicyGrant` 租约；
 - project/draft/binding/operation 的 membership 边界、ETag/version conflict 和 idempotency replay；
 - operation `accepted/running/succeeded/failed/cancelled/unknown` 状态规则、原 operation identity reconcile、cancel replay、transition identity、CAS 并发和 cancelled late result；
 - 脱敏 integration evidence，最新参考目录为 `client/solocut/server/temp/integration-test-runs/20261018-131500/`。
 
-仍未完成、不得提前声称完成：正式 OIDC/session、真实 owner projection、Tauri runtime、跨端真实 INTEGRATION 链路。缺少 live DSN 时标记 `INTEGRATION_PENDING`，缺少正式 auth/owner contract/Tauri 依赖时标记 `BLOCKED`。
+正式 OIDC/session、真实 owner projection 与跨端真实 INTEGRATION 必须各自回读验证。桌面已改 MyGo，不再把 Tauri 当依赖。缺少 live DSN 时 PostgreSQL 验收为 `INTEGRATION_PENDING`；缺正式 auth/owner 合同时只阻塞相应真实链路。
+
+已锁定 `A-D1` 双态分离、`D1=B`、`D2=A`、`D3=A` 与 `V2-D2`：PostgreSQL 不进桌面，不用 SQLite 冒充；不建共享凭据池或积分余额表，费用只读透传 `BillingReceipt`。M5b/M6a/M6b/M7 后端均已交付归档；M8 `solocut-m8-cli-mcp-skills-v1` 提供五模态 `solocut` CLI、双模受控 MCP（`stdio` + `127.0.0.1` HTTP，10 工具完整 Schema/资源与 `solocut.preview.look`）以及受 `SessionPolicyGrant` CAS 门控的会话级自动落轨（默认 `review` 仍停 `ProposalTray`）。
+
+## 六端任务合同路由
+
+先读 SoloCut 根的 `docs/protocols/hybrid-task-contract.md`、`docs/architecture/hybrid-runtime-delivery-plan.md` 与 `openspec/changes/solocut-hybrid-runtime-design-v1/`。这些是设计候选，不是已经发布的 API；C1 通过项目工具生成单一 schema/client 后，B1–B3 才接线。
+
+- 产品 task/plan/approval projection 属于 facade；run 属于 runtime；operation/receipt 属于领域 owner。不能把新任务表变成第二份制作状态或用聊天日志当执行日志。
+- 共享设备注册、WSS 与通用执行 owner 尚未准入，不把职责自动塞入 SoloCut server 或现有 experimental broker；未 ready 返回明确 blocker，不能 fallback Demo。
+- 沿用认证 context、membership、GORM/PostgreSQL、Idempotency-Key、If-Match 和现有 operation recovery。审批绑定 target、plan/input digest、scope、budget、expiry；改变输入或目标需重新审阅。
+- 快照附一致水位；事件按 source/run/sequence 去重，cursor 过期重读快照。设备离线、租约超时不证明旧执行器停止；没有 owner fencing/幂等证据不能自动重派未知副作用。
+- 202 只代表受理；取消要 executor/owner 确认，迟到 receipt 只附加审计，不悄悄覆盖 cancelled 或采用内容。新持久化与数据保留使用实现 change，不手写业务 SQL、不记录 Provider payload 或私有路径。
 
 ## 运行与证据
 

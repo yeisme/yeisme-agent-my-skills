@@ -1,0 +1,4 @@
+interface:
+  display_name: "SoloCut Operator"
+  short_description: "Drive SoloCut via AI-native CLI or loopback MCP for talking-head cuts, frame look checks, and AI drama bundle assembly"
+  default_prompt: "Use $solocut-operator to inspect the SoloCut project, simulate Ghost Diff proposals, verify frames with look, and submit or export safely."
