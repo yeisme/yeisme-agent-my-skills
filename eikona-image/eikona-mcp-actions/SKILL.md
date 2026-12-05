@@ -1,12 +1,12 @@
 ---
 name: eikona-mcp-actions
-description: "Use when an agent operates the Eikona MCP beyond ordinary image generation: routing an intent to the right eikona.execute action, checking consumer/operator lane entitlement, batching, review and feedback, visual library, assets, workflows, delivery, comparison, dataset, or evidence writeback actions, or recovering from typed Eikona action errors. For plain image generate/edit delivery use eikona-mcp-image first."
+description: "Use when an agent operates the Eikona MCP beyond ordinary image generation: routing an intent to the right eikona_execute action, checking consumer/operator lane entitlement, batching, review and feedback, visual library, assets, workflows, delivery, comparison, dataset, or evidence writeback actions, or recovering from typed Eikona action errors. For plain image generate/edit delivery use eikona-mcp-image first."
 ---
 
 # Eikona MCP action routing
 
-The Eikona MCP tool surface is intentionally compact: `eikona.search` (read-only
-card retrieval) and `eikona.execute` (one allowlisted `action` + `args` per
+The Eikona MCP tool surface is intentionally compact: `eikona_search` (read-only
+card retrieval) and `eikona_execute` (one allowlisted `action` + `args` per
 call). This skill routes an intent to the right action in the fewest calls.
 Ordinary image generation and editing
 stay in `eikona-mcp-image`; everything else starts here.
@@ -70,8 +70,8 @@ Full per-action kind (readonly/generation/mutation) and safety columns live in
 - **Comparison**: `comparison.preflight` → `comparison.start` →
   `comparison.status` → `comparison.inspect`; failed members via
   `comparison.retry_failed`.
-- **Find reusable visuals**: `library.search` (not `eikona.search`) —
-  `eikona.search` is the cross-type card index for docs/skills/samples, not
+- **Find reusable visuals**: `library.search` (not `eikona_search`) —
+  `eikona_search` is the cross-type card index for docs/skills/samples, not
   the library itself.
 
 ## Error recovery rules
@@ -79,10 +79,16 @@ Full per-action kind (readonly/generation/mutation) and safety columns live in
 - Keep the idempotency key as submission evidence. If the transport outcome is
   lost before any `run_id` arrives, report unknown outcome and stop; never
   resubmit or claim the key reconciled the run.
-- Remote LAN `edit` must not send the MCP host local path as `reference_image`.
-  Use `eikona://artifact/<handle>` on the Eikona server. `wait` is a bounded
-  status snapshot; a worker-failed run must be treated as `failed`, not as an
-  infinite queue. `AUTH_ACTION_DENIED` on operator diagnostics from a
+- Remote LAN `edit` has a hard upload-before-edit gate. Never send the MCP
+  host local path as `reference_image`, `reference_images`, `references`, or
+  `mask_image`. If a source is `/Users/...`, `/var/folders/...`, a Linux home
+  or temp path, Windows drive/UNC path, clipboard temp file, or `file://`, stop
+  before calling `edit`; use `input.prepare` with `purpose: reference` when
+  advertised (otherwise `asset.upload.begin`), transfer the bytes, complete it,
+  and pass only the returned `eikona://asset/<id>`. Use
+  `eikona://artifact/<handle>` for an artifact already on Eikona. `wait` is a
+  bounded status snapshot; a worker-failed run must be treated as `failed`, not
+  as an infinite queue. `AUTH_ACTION_DENIED` on operator diagnostics from a
   generation-loop key is expected.
 - Consume the MCP `ResourceLink` immediately. On 404/expiry, call
   `artifact.access` once only when it is advertised for the active credentials
@@ -111,7 +117,11 @@ Call `input.complete` after transfer; repeated completion returns the original r
 
 ## GPT Image 2.5 channel-specific guidance
 
-For Sunburst/Flare generation, use `eikona-mcp-image`. Default live model is `openai/gpt-image-2.5-sunburst` with `quality=high` and pixel sizes on the existing GPT Image channel (`noemi`). Never size `2k` or bare `gpt-image-2.5`. Do not invent `coglet-image25`. Preserve the user's explicit model/channel and inspect original run/attempt evidence before any repeat.
+For Sunburst/Flare generation, use `eikona-mcp-image`. Default live model is `openai/gpt-image-2.5-sunburst` with `quality=high` and pixel sizes on the configured GPT Image channel (`<configured-channel>`). Never size `2k` or bare `gpt-image-2.5`. Do not invent unconfigured channel names. Preserve the user's explicit model/channel and inspect original run/attempt evidence before any repeat.
+
+## Seedream 5.5 channel-specific guidance
+
+Use `eikona-mcp-image` only after the user explicitly selects Seedream 5.5. Ark uses logical ref `ark:doubao-seedream-5-5` and requires a local `--seedream-5-5-model-id` mapping; OpenRouter requires a catalog-observed `bytedance-seed/seedream-5.5*` or `5-5*` ID. Keep the channels independent, reject Kie routing, and reject OpenRouter layer decomposition before submission. `transparent` requires PNG. Cost stays unknown unless official pricing or `eikona pricing set` supplies it. Never place `ep-...`, credentials, presigned URLs, or raw prompts in tool arguments or evidence.
 
 ## Midjourney prompt assistance
 

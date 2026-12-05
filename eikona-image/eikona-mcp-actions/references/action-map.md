@@ -1,6 +1,6 @@
 # Eikona MCP development action map
 
-Navigation reference for 131 executable development `eikona.execute`
+Navigation reference for 145 executable development `eikona_execute`
 actions. This includes unreleased precision-edit and upload lifecycle actions;
 an installed older release must not be assumed to expose them. It is verified
 against `ActionDescriptors`; use it directly instead
@@ -26,6 +26,7 @@ consumer actions only; unknown and non-entitled actions return the identical
 | `asset.upload.status` | readonly | consumer | Inspect an existing upload session |
 | `asset.upload.abort` | mutation | consumer | Abort an authorized upload session |
 | `asset.upload.cleanup` | mutation | consumer | Clean up upload sessions through the upload lifecycle service |
+| `asset.upload_direct` | mutation | consumer | Upload one bounded base64 image in a single call and return eikona://asset/<id> |
 | `run.batch` | generation | consumer | Submit a batch of runs in one call |
 | `wait` | generation | consumer | Wait on a run until terminal |
 | `status` | readonly | consumer | Read back run status |
@@ -218,3 +219,24 @@ consumer actions only; unknown and non-entitled actions return the identical
 | `control_center.tasks.events` | readonly | consumer | Read scoped task snapshots without resuming execution. Progress is evidence-derived, never an estimated timer. |
 | `control_center.tasks.get` | readonly | consumer | Read scoped task snapshots without resuming execution. Progress is evidence-derived, never an estimated timer. |
 | `control_center.tasks.list` | readonly | consumer | Read scoped task snapshots without resuming execution. Progress is evidence-derived, never an estimated timer. |
+| `control_center.tasks.prompt` | readonly | consumer | Read the original prompt body captured for one scoped task. Requires the personal-observer and content grants, persists an audit row before reading, and returns only the prompt entry bound to that task and project. |
+| `control_center.tasks.review` | readonly | consumer | Read the owner review decision, admission fact and candidate counts for one scoped run. Never decides, supersedes or records admission. |
+
+## Additional registered development actions
+
+| Action | Kind | Lane | Purpose |
+| --- | --- | --- | --- |
+| `actions.describe` | readonly | consumer | Read the authenticated action schema, permissions, parameters and recovery contract. |
+| `channel.list` | readonly | consumer | Read all configured channel summaries without provider I/O. |
+| `channel.show` | readonly | consumer | Read one channel summary together with the full current channel snapshot. |
+| `docs.read` | readonly | consumer | Read a registered Eikona documentation URI through tools/call; no client CLI required. |
+| `models.list` | readonly | consumer | List the image models this credential can call, plus a generate example. The product default stays openai/gpt-image-2.5-sunburst and may be marked not allowed. |
+| `pricing.reconcile` | mutation | operator | Execute allowlisted Eikona action pricing.reconcile. |
+| `upscale` | generation | consumer | Submit one faithful image super-resolution run from an existing artifact. |
+
+## Additional registered development actions
+
+| Action | Kind | Lane | Purpose |
+| --- | --- | --- | --- |
+| `enhance` | generation | consumer | Execute allowlisted Eikona action enhance. |
+| `enhance.plan` | readonly | consumer | Execute allowlisted Eikona action enhance.plan. |

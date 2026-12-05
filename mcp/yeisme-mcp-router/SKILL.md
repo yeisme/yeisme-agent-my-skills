@@ -22,11 +22,11 @@ description: "Use when an agent is about to operate any Yeisme MCP surface — e
 | backend registry 登记 | `yeisme-mcp-registry-onboarding` |
 | Codex 客户端配置 | `codex-agent-runtime`；使用 owner 生成配置 |
 | 直接 Eikona 内网 `/mcp` | `eikona-mcp-image` 后按需读 `codex-agent-runtime`；不是 Gateway |
-| Scaena Director 3D world, camera previs, `compose_world`, Canvas roundtrip 和 Master Set | `3d-director-operator`；`scaena.director.*`、`scaena://director/world-v2/schema` 与 `scaena://director/handoff/recovery` |
-| Blender → Forma → Scaena 3D asset registration and freeze handoff | `3d-asset-operator`；curated `blender.*` tools、`forma.*` actions 与 `forma://contracts/interop` |
-| Scaena 官方 MiniMax H3 / Wan3、上传与任务恢复 | `scaena-production-operator`；tools/list、scaena.search、scaena://video-tasks/guide；官方 binding 的 createVideoProviderTask 不套用 Aigora URL 或 shot preflight |
+| Scaena Director 3D world, camera previs, `compose_world`, Canvas roundtrip 和 Master Set | `3d-director-operator`；`scaena_director_*`、`scaena://director/world-v2/schema` 与 `scaena://director/handoff/recovery` |
+| Blender → Forma → Scaena 3D asset registration and freeze handoff | `3d-asset-operator`；curated `blender_*` tools、`forma_*` actions 与 `forma://contracts/interop` |
+| Scaena 官方 MiniMax H3 / Wan3、上传与任务恢复 | `scaena-production-operator`；tools/list、scaena_search、scaena://video-tasks/guide；官方 binding 的 createVideoProviderTask 不套用 Aigora URL 或 shot preflight |
 | 其他 Scaena 操作 | tools/list 与可读 capability resources；本机 CLI 仅作可选辅助 |
-| Auctra 文本创作 | auctra.search + auctra.execute；读 auctra://authoring/capabilities，mutations 带 idempotency_key，不写 canonical text |
+| Auctra 文本创作 | auctra_search + auctra_execute；读 auctra://authoring/capabilities，mutations 带 idempotency_key，不写 canonical text |
 | OneDrive/S3 文件上传下载、Scaena 文件引用、成品回存 | `drivebridge-operator`；稳定 drivebridge://file/<id>，字节走 owner transport，不输出临时 URL；不是 lark-drive 或 Pinax |
 | Personal Assistant 编队（Agent Team）、子任务、Herdr 终端、Worktree 租约与 Triage | `personal-assistant-team-operator`；`pa.search` + `pa.execute`，可读 `pa://capabilities`、`pa://action-catalog`、`pa://agent-teams/playbooks`；写操作带 `idempotency_key`，Run 完成不等于 Goal 完成 |
 | SoloCut 本机视频精剪、词级转写粗剪、`look` 画面自检、漫剧制片包总装与无损交换提案 | `solocut-operator`；仅限 `solocut mcp stdio` 或 `127.0.0.1` 轮换 Bearer 封闭 10 工具（`solocut.*`）与 `solocut://capabilities/readiness`；默认停 `ProposalTray`，仅有效 `SessionPolicyGrant` 允许范围内单步可撤销落轨 |
@@ -40,13 +40,13 @@ Gateway 源码维护、peer 和发布分别使用 `yeisme-mcp-gateway-maintainer
 - Eikona：操作 Skill 的 card，或 `eikona mcp capabilities --json --full` / `GET /api/v1/mcp/actions`。
 - Aigora：已安装 CLI 用 `aigora mcp doctor --json` 与 `aigora mcp tools --catalog compact --json`；纯 MCP 客户端以实时 tools/list 与 inputSchema 为准。Seedream 5.5 仅在用户点名时选择，不改变网关默认模型。
 - Scaena Director：先读 `scaena://director/world-v2/schema` 与
-  `scaena://director/handoff/recovery`，再以 tools/list、scaena.search 的实时
+  `scaena://director/handoff/recovery`，再以 tools/list、scaena_search 的实时
   schema 为准；安装 CLI 时可用 `scaena mcp capabilities --json`。
 - Forma/Blender：先读 `forma://contracts/interop`，再发现当前 curated
-  `blender.*` 和 `forma.*` typed actions；禁止猜 action 名称或请求
+  `blender_*` 和 `forma_*` typed actions；禁止猜 action 名称或请求
   `execute_blender_code`。
 - Auctra：已安装 CLI 可用 `auctra mcp capabilities --json`，并读 authoring capabilities；planned 动作不可执行。
-- Sonora：`sonora mcp capabilities --json`，或 sonora.search 的 `types:["command"]`。
+- Sonora：`sonora mcp capabilities --json`，或 sonora_search 的 `types:["command"]`。
 - Anatomia：已安装 CLI 可用 `anatomia mcp doctor --json` 与 `anatomia mcp capabilities --json`。
 - DriveBridge：已安装 CLI 可用 `drivebridge doctor`、`drivebridge capabilities --json`，否则读 `drivebridge://capabilities`；未启用服务不会凭文档变成可写，not_probed 不等于失败。
 - Personal Assistant：已安装 CLI 可用 `pa mcp capabilities --json`，否则读 `pa://capabilities` 与 `pa://action-catalog` 或调用 `pa.search`。

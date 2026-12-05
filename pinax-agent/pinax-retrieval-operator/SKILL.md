@@ -61,7 +61,7 @@ pinax query run "SELECT title, path FROM notes LIMIT 10" --json
 
 ## Safety Boundaries
 
-- Experimental rendered trees use `pinax note preview <id> --view rendered --display card --json`. Request context/body only for an explicit selected-note intent. `pinax.render_note` body additionally requires owner permission. Rendering does not refresh an index, write a snapshot, fetch DriveBridge bytes, or start an editor URI handler.
+- Experimental rendered trees use `pinax note preview <id> --view rendered --display card --json`. Request context/body only for an explicit selected-note intent. `pinax_render_note` body additionally requires owner permission. Rendering does not refresh an index, write a snapshot, fetch DriveBridge bytes, or start an editor URI handler.
 - Use `pinax note ref <id> --json` for a pinned `pinax://` reference; `--copy` emits Markdown and URI wikilink forms, with explicit clipboard-unavailable fallback. Resolve fixed versions exactly. For a floating URI, retain the first `resolved_revision` and pass it with `pinax note ref resolve <uri> --resolved-revision <revision> --json`; stale is not permission to silently move to the current revision.
 
 - Retrieval commands must not expose raw secrets, provider payloads, hidden prompts, or full private note bodies unless the user explicitly asks to read a specific note.

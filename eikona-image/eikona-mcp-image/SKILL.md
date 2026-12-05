@@ -22,13 +22,33 @@ When advertised by the installed action contract, `inspect` accepts `refresh_cos
 
 ## GPT Image 2.5 identity
 
-Unspecified paid generate/edit uses `openai/gpt-image-2.5-sunburst`, `quality: "high"`, pixel `size`/`aspect`, and `use_channels` of the existing GPT Image gateway (`noemi` here). Flare only for speed. Image 2 only as fallback. Reject bare `gpt-image-2.5`. Never size `2k`. Do not create a new channel. Full card: [gpt-image-2.5.md](references/gpt-image-2.5.md).
+Unspecified paid generate/edit uses `openai/gpt-image-2.5-sunburst`, `quality: "high"`, pixel `size`/`aspect`, and `use_channels` of the configured GPT Image gateway (`["<configured-channel>"]` from discovery). Flare only for speed. Image 2 only as fallback. Reject bare `gpt-image-2.5`. Never size `2k`. Do not create a new channel. Full card: [gpt-image-2.5.md](references/gpt-image-2.5.md).
 
 Without CLI, discover `eikona://docs/image25-mcp` with doc query `image25-mcp`.
 
-## Coglet Sunburst / Flare acceptance boundary
+## Seedream 5.5 explicit selection
 
-This workspace’s GPT Image gateway is the existing channel (`noemi`). Pass `use_channels: ["noemi"]` (or the installed name from discovery), `model_ref` Sunburst, `quality: "high"`, `count: 1`, and matching exact `size`/`aspect`. Do not invent `coglet-image25`. The 2026-09-11 coglet foreground/`medium` settings are historical verification only.
+Use Seedream 5.5 only when the user names it. Keep the GPT Image default above unchanged. Verify the installed action schema before the first `generate` or `edit`.
+
+- Ark logical ref: `ark:doubao-seedream-5-5`. A missing `eikona providers ark configure --seedream-5-5-model-id` mapping returns `MODEL_NOT_CONFIGURED`; never guess a dated ID or send an `ep-...` value through MCP arguments.
+- OpenRouter: admit only a catalog-observed `bytedance-seed/seedream-5.5*` or `5-5*` ID. Ark and OpenRouter are independent channels. Do not use Kie or route one channel through the other.
+- Controls: `background` is `auto|transparent|opaque`; `transparent` requires PNG. `output_format` is separate from `response_format`. `output_mode: "layers"` requires exactly one reference on Ark. OpenRouter layer decomposition returns `unsupported_capability` before any network call.
+- Size uses the Ark tier (`1k|1.5k|2k`) or an admitted pixel canvas. Cost is unknown until official pricing or `eikona pricing set`; do not invent CNY or USD.
+- Reference inputs still use completed `eikona://asset/<id>` or server-reachable artifact URIs, never client filesystem paths.
+
+Full card: [seedream-5-5.md](references/seedream-5-5.md).
+
+## 分辨率与单次测试授权
+
+用户指定的分辨率/档位优先于通用示例、profile 和渠道默认。新建图片及渠道试图未指定分辨率时默认 1K；编辑已有图片保留原画布，不擅自缩放。助手不得在未指定尺寸时擅自升到 2K/4K；用户明确选择模型合同支持的尺寸可以执行，不要求逐尺寸实测；`1152x2048` 是 2K 竖图，不能当成 1K。
+
+跨渠道测试先用简短请求摘要列出渠道、模型、同一提示词/参考图、张数、质量、目标档位、实际 API size/aspect 和费用上限。锁定同一目标档位与比例，不因渠道不同单独升档。像素接口须使用该渠道明确支持的像素映射；原生档位接口使用它的 typed tier 字段，两者不可互抄。没有经过确认的 1K + 指定比例映射时，先查合同；仍不明确就说明该项无法提交，不能改成 2K、换比例或把缩小后的 2K 冒充 1K。映射细节见 [Image 2.5 尺寸说明](references/gpt-image-2.5.md)。
+
+“每渠道一次”限制真实上游生成次数：本地预检拒绝且证据确认未提交时，可在原授权尺寸内修正；已提交或受理未知时只查询原任务。发现错用 2K 后如实报告参数、原图尺寸与已知费用，不自动补跑 1K，也不复用幂等键掩盖第二次生成。重新生成需要用户新的明确授权。
+
+## Sunburst / Flare acceptance boundary
+
+Pass `use_channels: ["<configured-channel>"]` (discovered from `models.list` / `auth list`), `model_ref` Sunburst, `quality: "high"`, `count: 1`, and matching exact `size`/`aspect`. Do not invent unconfigured channel names. Historical foreground/`medium` verification settings are non-default overlays only.
 
 Read the installed `eikona://docs/image25-mcp` when size selection or recovery guidance is needed. The verified matrix is 1024x1024, 1536x1024, 1024x1536, 2048x2048, 2048x1152, 1152x2048, 3840x2160, 2160x3840 for each model. Do not infer 4096x4096, edit, batch or background support from these foreground results. The channel name must exist in the target installation; it is configuration, not a hardcoded model alias.
 
@@ -38,8 +58,8 @@ Read the installed `eikona://docs/image25-mcp` when size selection or recovery g
 
 🔴 CHECKPOINT · 🛑 STOP：do not call `generate` or `edit` until the current user has authorized this paid/write effect. Do not resubmit an unknown submit. Do not pass client filesystem paths to a remote MCP host.
 
-Call `eikona.execute` directly. Do not begin an ordinary request with
-`eikona.search`, model-catalog scans, provider doctor, or `resources/read`.
+Call `eikona_execute` directly. Do not begin an ordinary request with
+`eikona_search`, model-catalog scans, provider doctor, or `resources/read`.
 Use `action: "generate"` for a new image and `action: "edit"` for a supplied
 image, with a stable `idempotency_key` and the user intent. Preserve an
 explicit supported Eikona model selection, including Grok or Midjourney. When
@@ -48,16 +68,24 @@ with `quality: "high"` on the existing GPT Image channel. Do not
 select test-only model identifiers.
 
 For remote Eikona LAN MCP (`https://<host>:<port>/mcp`; non-loopback
-endpoints require HTTPS), `edit`
-`reference_image` must be a server-reachable `eikona://artifact/<handle>` or
-run artifact URI, or a verified `eikona://asset/<id>` input reference. Do not pass the Codex/Mac host path (`/var/folders/...`,
-`/Users/...`, Windows drive letters, clipboard temp files). Those files are
-not on the Eikona server. For a client file, first read `eikona://input/capabilities` and use the advertised input action schemas. Do not generate an image as an upload/connectivity probe. Same-host CLI `--input` is unchanged.
+endpoints require HTTPS), `edit` has a mandatory input-ingestion gate.
+`reference_image`, `reference_images`, `references`, and `mask_image` must
+contain only server-reachable `eikona://artifact/<handle>`, run artifact URIs,
+or verified `eikona://asset/<id>` references. Never pass a client-host path such
+as `/var/folders/...`, `/Users/...`, Linux home/temp paths, Windows drive or
+UNC paths, clipboard temp files, or `file://`; those files are not on Eikona.
+For a client file, do not call `edit` yet: first read
+`eikona://input/capabilities`, call `input.prepare` with `purpose: "reference"`
+when advertised (otherwise `asset.upload.begin`), transfer the original bytes,
+and call `input.complete` or `asset.upload.complete`. Only the completed
+`eikona://asset/<id>` may enter `edit`; never submit edit first and upload
+later. Do not generate an image as an upload/connectivity probe. Same-host
+CLI `--input` is unchanged.
 
 When input intake is enabled for the current `media-input-v1` identity, create `input.prepare` with `args.purpose: "reference"`, the authorized scope and a stable input idempotency key. Omit file when metadata is unknown. A file-capable host consumes the transient grant link and streams HTTP without the product CLI; a pure MCP host offers the one-time page and polls `input.status`. Only the completed asset reference enters `edit`. Missing links require original-request recovery and explicit renewal through a compatible client, never a replacement generation. Keep links out of saved evidence. If the capability is absent, report the actual installed upload limitation and do not invent an action.
 
 Keep the idempotency key as submission evidence. After a response returns a
-`run_id`, use `eikona.execute` with `action: "wait"` (or `status`/`inspect`
+`run_id`, use `eikona_execute` with `action: "wait"` (or `status`/`inspect`
 when the typed response directs it) against that same run. Remote `wait` is a
 bounded snapshot, not a block-until-image call. If the run is `queued`, poll
 the same id. If it is `failed`, stop; do not resubmit that idempotency key
@@ -87,7 +115,7 @@ JSON, evidence, prompts, logs, or saved notes.
 
 If the `ResourceLink` returns 404 or has expired, use `artifact.access` only
 when that action is advertised for the active credentials and the caller is an
-authorized operator. Then call `eikona.execute` once:
+authorized operator. Then call `eikona_execute` once:
 
 ```json
 {
@@ -134,7 +162,7 @@ that the image was downloaded.
 | `AUTH_ACTION_DENIED` on `providers.doctor` | Treat as purpose isolation | Do not conclude the server is down |
 | `CONTENT_REJECTED` or canvas capability changed | Inspect the original run | Do not silently rewrite the prompt or poll a failed run |
 | Image 2.5 with size `2k` or bare `gpt-image-2.5` | Sunburst + pixel `size`/`aspect` + `quality=high` | Do not copy `--size 2k` from the Image 2 lane |
-| Missing GPT Image channel | Use `eikona auth list` / advertised `use_channels` | Do not invent `coglet-image25` or request a new key |
+| Missing GPT Image channel | Use `eikona auth list` / advertised `use_channels` | Do not invent unconfigured channel names or request a new key |
 
 ## Local Skill assistance
 
@@ -159,3 +187,7 @@ anything before that approval.
 ## Private owner complete display
 
 On the user's private Eikona service, owner-configured `EIKONA_MCP_FULL_OUTPUT=true` returns complete authorized operator tool/resource projections without transport content-pattern replacement. Display the actual supplied data and visual attachments; do not replace them with `[GOVERNED]` summaries. Existing owner authorization and actual artifact availability still define what can be read. This response preference does not require persisting full responses or media bodies in audit logs.
+
+### 精确参数发现
+
+优先读取 `actions.describe`（`action` + `project_id` + `channel` + `model_ref`）返回的 `parameter_guide` 与路由示例；不添加“高清/超清”等抽象档位。OpenAI 新图默认 `1024x1024`、`quality=high`，编辑保留首张原图画布；显式比例须与像素匹配。`quality=high/max` 不代表 2K/4K。AIStarsLab 的 `1K/2K/4K` 填在 `provider_options.aistarslab_quality`，比例填 `aspect`，Low/Max 是渠道名，没有独立画质控制。上游公开参考参数可以直接展示；`reference_only` 字段当前不能提交，不放进执行示例。区分上游默认、Eikona 默认、项目固定参数、模型允许、可见项目历史实测与本次实际产物。`basis=unknown` 不是尺寸不受支持。完整参数表见内置 `eikona://docs/image25-mcp`；发现不调用 Provider。

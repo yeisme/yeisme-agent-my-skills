@@ -23,7 +23,7 @@ aigora models list --capability video.generate --json
 aigora mcp doctor --json
 aigora mcp tools --catalog compact --json
 aigora mcp search --query models --json
-aigora mcp invoke aigora.search --args '{"query":"models"}' --json
+aigora mcp invoke aigora_search --args '{"query":"models"}' --json
 ```
 
 注：远程调用 MCP 时默认返回精简工具目录（`--catalog compact`）；只有本地管理员排查全部工具时才显式使用 `--catalog full`。

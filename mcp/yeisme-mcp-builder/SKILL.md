@@ -22,8 +22,14 @@ An MCP can have a companion skill, but the skill should explain how to build, te
 
 Expose as few MCP tools as practical. The default shape should be:
 
-- `search`: discover, list, query, inspect, or preview available targets.
-- `execute`: perform an action against a selected target with explicit parameters.
+- `<owner>_search`: discover, list, query, inspect, or preview available targets.
+- `<owner>_execute`: perform an action against a selected target with explicit parameters.
+
+### Cross-Host Interoperability Constraints
+
+- Public MCP `tools/list` names MUST match `^[a-z][a-z0-9_]{0,63}$` (lowercase letters, digits, underscores only; NO dots `.`, hyphens `-`, slashes `/`, or colons `:`) so Antigravity, Gemini, Claude Code, Codex, and Cursor all enable them reliably.
+- Tool `inputSchema` MUST avoid JSON Schema type arrays (e.g., `["null", "integer"]`), `$ref`, `$defs`, `anyOf`, and `oneOf` so OpenAPI-3.0-based hosts accept every tool.
+- Add a unit test asserting both constraints against live `tools/list` output (see `docs/workflows/mcp-client-interoperability.md`).
 
 Add more tools only when one of these is true:
 
